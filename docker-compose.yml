@@ -1,0 +1,36 @@
+services:
+  db:
+    container_name: koha_db
+    image: mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: always
+  koha:
+    container_name: koha
+    build: .
+    ports:
+      - "8080:80" # OPAC
+      - "8081:8081" # Intranet
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: root_password
+    depends_on:
+      - db
+    volumes:
+      - koha_etc:/etc/koha
+      - koha_var:/var/lib/koha
+      - koha_log:/var/log/koha
+    restart: always
+    cap_add:
+      - SYS_NICE
+      - SETUID
+      - SETGID
+      - DAC_READ_SEARCH
+volumes:
+  db_data:
+  koha_etc:
+  koha_var:
+  koha_log:
